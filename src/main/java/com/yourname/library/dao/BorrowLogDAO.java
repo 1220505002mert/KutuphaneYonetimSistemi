@@ -58,6 +58,7 @@ public class BorrowLogDAO {
     }
 
 
+
     public void updateReturnLog(int userId, int bookId) {
 
         String sql = "UPDATE loans SET actual_return_date = NOW(), status = 'Returned' " +
