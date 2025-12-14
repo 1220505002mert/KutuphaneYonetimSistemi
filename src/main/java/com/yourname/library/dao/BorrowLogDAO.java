@@ -8,13 +8,7 @@ import java.util.List;
 
 public class BorrowLogDAO {
 
-    /**
-     * Kullanıcının ödünç aldığı ve henüz iade etmediği kitapları getirir.
-     * Tablo adı: loans
-     *
-     * @param userId Kullanıcının ID'si.
-     * @return String dizisi listesi: {Kitap Başlığı, Ödünç Tarihi, Son Teslim Tarihi}
-     */
+
     public List<String[]> getBorrowedBooksByUser(int userId) {
         List<String[]> borrowedBooks = new ArrayList<>();
 
@@ -45,13 +39,7 @@ public class BorrowLogDAO {
         return borrowedBooks;
     }
 
-    /**
-     * Ödünç alma kaydı ekler.
-     * PDF Gereksinimi: Kitap ödünç verildiğinde bir iade tarihi belirlenmelidir.
-     *
-     * @param userId Kullanıcının ID'si.
-     * @param bookId Kitabın ID'si.
-     */
+
     public void addBorrowLog(int userId, int bookId) {
 
         String sql = "INSERT INTO loans (user_id, book_id, borrow_date, return_date, status) " +
@@ -69,12 +57,7 @@ public class BorrowLogDAO {
         }
     }
 
-    /**
-     * Kitabın iade kaydını günceller.
-     *
-     * @param userId Kullanıcının ID'si.
-     * @param bookId Kitabın ID'si.
-     */
+
     public void updateReturnLog(int userId, int bookId) {
 
         String sql = "UPDATE loans SET actual_return_date = NOW(), status = 'Returned' " +
