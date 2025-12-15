@@ -37,6 +37,10 @@ public class Book extends AbstractBook {
     }
 
     public void setStatus(String status) {
+
+        //Book sınıfımızda ise durumu tutan bir state nesnesi var.
+        // Durum değişimlerini burada yönetiyoruz.
+
         if (status == null) {
             this.state = new AvailableState();
             return;

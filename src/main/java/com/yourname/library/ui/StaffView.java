@@ -35,6 +35,9 @@ public class StaffView {
         this.inventoryObserver = new InventoryUIObserver();
         this.bookService.registerObserver(this.inventoryObserver);
 
+        //Arayüz açılırken oluşturduğumuz bu gözlemciyi servise 'kayıt ediyoruz' (register).
+        //Böylece bağlantı kurulmuş oluyor.
+
         initialize();
     }
 

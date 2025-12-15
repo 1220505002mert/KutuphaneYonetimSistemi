@@ -13,5 +13,10 @@ public class TitleSearchStrategy implements SearchStrategy {
         return books.stream()
                 .filter(b -> b.getTitle() != null && b.getTitle().toLowerCase().contains(lowerQuery))
                 .collect(Collectors.toList());
+
+        //Her arama kriterini (Kitap adı, Yazar, ISBN) ayrı bir sınıf olarak kodladık.
+        // Örneğin burada sadece başlığa göre filtreleme yapıyoruz.
+        // Bu sayede sisteme 'Yayınevine Göre Arama' eklemek istersek mevcut kodlara dokunmadan
+        // yeni bir sınıf eklememiz yeterli oluyor
     }
 }

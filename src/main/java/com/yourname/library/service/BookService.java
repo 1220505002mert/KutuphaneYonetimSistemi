@@ -39,6 +39,8 @@ public class BookService extends InventorySubject {
 
     public void addBook(Book book) {
         if (bookDAO.addBook(book)) notifyObservers();
+        //BookService sınıfımız, bir kitap eklendiğinde veya ödünç verildiğinde otomatik olarak notifyObservers()
+        // metodunu çağırıyor. Yani 'Hey, veri değişti!' diye bağırıyor.
     }
 
     public void updateBook(Book book) {

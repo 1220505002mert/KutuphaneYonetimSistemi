@@ -8,6 +8,8 @@ public class AvailableState implements BookState {
         System.out.println("Kitap ödünç verildi. Durum 'Borrowed' (Ödünç Alındı) olarak güncelleniyor.");
 
         book.setState(new BorrowedState());
+        //kitap 'Mevcut' (Available) durumundaysa, borrow metodu çalıştığında
+        // kitabın durumunu BorrowedState yani 'Ödünç Verildi' olarak güncelliyoruz.
     }
 
     @Override

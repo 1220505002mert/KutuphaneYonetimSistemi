@@ -11,6 +11,10 @@ public class SearchContext {
     }
 
     public List<Book> executeSearch(List<Book> books, String query) {
+
+        //Arayüz (UI) katmanı hangi stratejiyi seçerse,
+        // SearchContext sınıfımız o stratejiyi çalıştırıyor.
+        // Kullanıcı arama kriterini değiştirdiğinde, arka planda çalışan algoritma anlık olarak değişiyor.
         if (strategy == null) {
             return books;
         }

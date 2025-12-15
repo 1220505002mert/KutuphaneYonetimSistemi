@@ -1,6 +1,9 @@
 package com.yourname.library.model;
 
 public abstract class AbstractUser {
+    //Öğrenci, Personel ve Admin sınıflarının hepsi
+    // ID, Ad, Soyad, Email gibi ortak özelliklere sahip.
+    // Kod tekrarını önlemek için bu ortak alanları AbstractUser sınıfında topladık.
     protected int id;
     protected String firstName;
     protected String lastName;

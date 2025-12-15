@@ -43,7 +43,8 @@ public class BookDAO {
         }
         return null;
     }
-
+        //Veritabanı işlemlerini tamamen DAO sınıflarına izole ettik.
+        // Arayüz katmanında tek bir SQL kodu göremezsiniz, hepsi burada yönetiliyor.
     public List<Book> getAllBooks() {
         List<Book> books = new ArrayList<>();
         String sql = "SELECT id, title, author, category, isbn, publisher, publish_year, status, " +

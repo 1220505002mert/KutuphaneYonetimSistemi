@@ -22,4 +22,7 @@ public class RateableBookDecorator extends BookDecorator {
     public String getDescription() {
         return super.getDescription() + String.format(" | Puan: %.1f", rating);
     }
+
+    //Mevcut kitap açıklamasının üzerine, veritabanından gelen 'Puan' (Rating) bilgisini ekliyoruz.
+    // Bunu ana Book sınıfını şişirmeden, sadece ihtiyaç duyulduğunda bu dekoratörü kullanarak yapıyoruz.
 }

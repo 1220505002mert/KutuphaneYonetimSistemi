@@ -18,6 +18,9 @@ public class InventorySubject {
     }
 
     public void notifyObservers() {
+
+        //Bu sınıf, gözlemcileri yöneten ana yapımız. Listesindeki tüm gözlemcileri
+        // tek tek dolaşıp onları güncellemelerden haberdar ediyor.
         for (IInventoryObserver obs : observers) {
             obs.update();
         }

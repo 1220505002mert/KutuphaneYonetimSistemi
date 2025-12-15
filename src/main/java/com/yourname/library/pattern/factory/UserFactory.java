@@ -12,7 +12,8 @@ public class UserFactory {
     public static final String TYPE_ADMIN = "Admin";
 
     public static AbstractUser createUser(String userType, int id, String firstName, String lastName, String tcNo, String email, String password, String number, String phone) {
-
+        //Metodumuz geriye Student veya Admin gibi somut bir sınıf değil,
+        // hepsinin atası olan AbstractUser döndürüyor. Bu sayede bağımlılığı azaltıyoruz.
         if (userType == null) return null;
 
         if (TYPE_STUDENT.equalsIgnoreCase(userType) || "Öğrenci".equalsIgnoreCase(userType)) {
@@ -23,7 +24,8 @@ public class UserFactory {
 
         } else if (TYPE_ADMIN.equalsIgnoreCase(userType)) {
             return new Admin(id, firstName, lastName, tcNo, email, password, number, phone);
-
+            //Gelen userType parametresine bakarak; eğer
+            // 'Öğrenci' ise Student nesnesi, 'Personel' ise Staff nesnesi üretiyoruz.
         } else {
             throw new IllegalArgumentException("Geçersiz kullanıcı tipi: " + userType);
         }

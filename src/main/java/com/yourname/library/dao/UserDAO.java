@@ -27,6 +27,11 @@ public class UserDAO {
         String phone = rs.getString("phone");
 
         return com.yourname.library.pattern.factory.UserFactory.createUser(
+
+                //Veritabanından gelen ham veriyi nesneye çevirirken new Student() demiyoruz;
+                // Factory Tasarım Desenini burada da kullanıyoruz (UserFactory).
+                // Desenler iç içe çalışıyor.
+
                 userType, userId, fName, lName, tcNo, email, password, number, phone
         );
     }

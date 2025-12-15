@@ -6,6 +6,8 @@ public class BorrowedState implements BookState {
     @Override
     public void borrow(Book book) {
         System.out.println("HATA: Bu kitap şu an başkasında (Ödünçte). Tekrar ödünç verilemez.");
+        //kitap zaten 'Ödünçte' (Borrowed) durumundaysa, biri onu tekrar ödünç almaya çalıştığında
+        // sistem hata veriyor ve duruma izin vermiyor. Böylece if-else karmaşasından kurtuluyoruz.
     }
 
     @Override
