@@ -6,28 +6,31 @@ import com.yourname.library.dao.UserDAO;
 import com.yourname.library.model.AbstractUser;
 import com.yourname.library.model.Book;
 import com.yourname.library.model.Loan;
+import com.yourname.library.pattern.decorator.BaseBookComponent;
+import com.yourname.library.pattern.decorator.BookComponent;
+import com.yourname.library.pattern.decorator.RateableBookDecorator;
 import com.yourname.library.service.BookService;
 import com.yourname.library.service.LoanService;
 import com.yourname.library.service.UserService;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.List;
 
 public class StudentView {
     private JFrame frame;
-    private AbstractUser currentUser;
 
-    private BookService bookService;
-    private LoanService loanService;
-    private UserService userService;
+    private final AbstractUser currentUser;
+    private final BookService bookService;
+    private final LoanService loanService;
+    private final UserService userService;
 
     private DefaultTableModel booksModel;
     private DefaultTableModel loansModel;
     private JTable booksTable;
     private JTable myLoansTable;
-
 
     private JTextField firstNameField, lastNameField, tcNoField, emailField, phoneField, numberField;
     private JPasswordField passwordField;
@@ -59,44 +62,61 @@ public class StudentView {
     }
 
     private JPanel createProfilePanel() {
-        JPanel panel = new JPanel(null);
-        int y = 40; int gap = 40;
 
-        addLabelAndField(panel, "Ad:", firstNameField = new JTextField(currentUser.getFirstName()), y); y+=gap;
-        addLabelAndField(panel, "Soyad:", lastNameField = new JTextField(currentUser.getLastName()), y); y+=gap;
-        addLabelAndField(panel, "T.C. No:", tcNoField = new JTextField(currentUser.getTcNo()), y); y+=gap;
+        JPanel mainPanel = new JPanel(new BorderLayout());
+        mainPanel.setBorder(new EmptyBorder(40, 100, 40, 100));
+
+        JPanel formPanel = new JPanel(new GridLayout(9, 2, 10, 15));
 
 
-        addLabelAndField(panel, "Okul No:", numberField = new JTextField(currentUser.getNumber()), y); y+=gap;
-
-        addLabelAndField(panel, "E-posta:", emailField = new JTextField(currentUser.getEmail()), y); y+=gap;
-        addLabelAndField(panel, "Telefon:", phoneField = new JTextField(currentUser.getPhone()), y); y+=gap;
-
-        JLabel lblPass = new JLabel("Yeni Şifre:");
-        lblPass.setBounds(50, y, 100, 25);
-        panel.add(lblPass);
+        firstNameField = new JTextField(currentUser.getFirstName());
+        lastNameField = new JTextField(currentUser.getLastName());
+        tcNoField = new JTextField(currentUser.getTcNo());
+        numberField = new JTextField(currentUser.getNumber());
+        emailField = new JTextField(currentUser.getEmail());
+        phoneField = new JTextField(currentUser.getPhone());
         passwordField = new JPasswordField(currentUser.getPassword());
-        passwordField.setBounds(150, y, 200, 25);
-        panel.add(passwordField);
-        y+=gap;
-
-        JLabel lblConfirmPass = new JLabel("Şifre Tekrar:");
-        lblConfirmPass.setBounds(50, y, 100, 25);
-        panel.add(lblConfirmPass);
         confirmPasswordField = new JPasswordField(currentUser.getPassword());
-        confirmPasswordField.setBounds(150, y, 200, 25);
-        panel.add(confirmPasswordField);
-        y+=50;
+
+
+        formPanel.add(new JLabel("Ad:"));
+        formPanel.add(firstNameField);
+
+        formPanel.add(new JLabel("Soyad:"));
+        formPanel.add(lastNameField);
+
+        formPanel.add(new JLabel("T.C. No:"));
+        formPanel.add(tcNoField);
+
+        formPanel.add(new JLabel("Okul No:"));
+        formPanel.add(numberField);
+
+        formPanel.add(new JLabel("E-posta:"));
+        formPanel.add(emailField);
+
+        formPanel.add(new JLabel("Telefon:"));
+        formPanel.add(phoneField);
+
+        formPanel.add(new JLabel("Yeni Şifre:"));
+        formPanel.add(passwordField);
+
+        formPanel.add(new JLabel("Şifre Tekrar:"));
+        formPanel.add(confirmPasswordField);
+
+
+        formPanel.add(new JLabel(""));
 
         JButton updateBtn = new JButton("Bilgilerimi Güncelle");
-        updateBtn.setBounds(150, y, 200, 30);
-        panel.add(updateBtn);
-        y+=50;
+        formPanel.add(updateBtn);
 
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         JButton logoutBtn = new JButton("Çıkış Yap");
-        logoutBtn.setBounds(150, y, 200, 30);
         logoutBtn.setBackground(Color.PINK);
-        panel.add(logoutBtn);
+        logoutBtn.setPreferredSize(new Dimension(200, 35));
+        bottomPanel.add(logoutBtn);
+
+        mainPanel.add(formPanel, BorderLayout.CENTER);
+        mainPanel.add(bottomPanel, BorderLayout.SOUTH);
 
         updateBtn.addActionListener(e -> {
             String pass = new String(passwordField.getPassword());
@@ -125,9 +145,8 @@ public class StudentView {
 
         logoutBtn.addActionListener(e -> frame.dispose());
 
-        return panel;
+        return mainPanel;
     }
-
 
     private JPanel createBookPanel() {
         JPanel panel = new JPanel(new BorderLayout());
@@ -148,14 +167,35 @@ public class StudentView {
 
         JPanel bottomPanel = new JPanel();
         JButton borrowBtn = new JButton("Seçili Kitabı Ödünç Al");
+        JButton detailBtn = new JButton("Detay Göster");
+
         bottomPanel.add(borrowBtn);
+        bottomPanel.add(detailBtn);
         panel.add(bottomPanel, BorderLayout.SOUTH);
 
         refreshBtn.addActionListener(e -> loadBooks());
         searchBtn.addActionListener(e -> new SearchBooksView(bookService, loanService, currentUser));
         borrowBtn.addActionListener(e -> borrowSelectedBook());
 
+        detailBtn.addActionListener(e -> showBookDetailsWithDecorator());
+
         return panel;
+    }
+
+    private void showBookDetailsWithDecorator() {
+        int row = booksTable.getSelectedRow();
+        if (row != -1) {
+            int bookId = (int) booksModel.getValueAt(row, 0);
+            Book book = bookService.getBookById(bookId);
+
+            BookComponent component = new BaseBookComponent(book);
+            RateableBookDecorator decorator = new RateableBookDecorator(component);
+            decorator.setRatingFromDB(book.getAvgRating());
+
+            JOptionPane.showMessageDialog(frame, decorator.getDescription(), "Kitap Detayı (Decorator)", JOptionPane.INFORMATION_MESSAGE);
+        } else {
+            JOptionPane.showMessageDialog(frame, "Lütfen detaylarını görmek istediğiniz kitabı seçin.");
+        }
     }
 
     private JPanel createLoanPanel() {
@@ -175,14 +215,6 @@ public class StudentView {
         refreshLoanBtn.addActionListener(e -> loadLoans());
         returnBtn.addActionListener(e -> returnSelectedBook());
         return panel;
-    }
-
-    private void addLabelAndField(JPanel panel, String label, JTextField field, int y) {
-        JLabel lbl = new JLabel(label);
-        lbl.setBounds(50, y, 100, 25);
-        panel.add(lbl);
-        field.setBounds(150, y, 200, 25);
-        panel.add(field);
     }
 
     private void loadBooks() {
@@ -261,7 +293,8 @@ public class StudentView {
                         bookService.rateBook(currentUser.getId(), loan.getBook().getId(), score);
                         JOptionPane.showMessageDialog(frame, "Puanınız kaydedildi! Teşekkürler.");
                     } catch (Exception ex) {
-                        ex.printStackTrace();
+
+                        JOptionPane.showMessageDialog(frame, "Puanlama sırasında hata oluştu: " + ex.getMessage());
                     }
                 }
 

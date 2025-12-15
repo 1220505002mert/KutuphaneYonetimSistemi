@@ -6,6 +6,7 @@ public class Admin extends AbstractUser {
         super(id, firstName, lastName, tcNo, email, password, number, phone);
     }
 
+
     @Override
     public String getUserType() {
         return "Admin";

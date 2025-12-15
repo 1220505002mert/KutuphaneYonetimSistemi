@@ -10,16 +10,7 @@ public class BorrowedState implements BookState {
 
     @Override
     public void returnBook(Book book) {
-
         System.out.println("Kitap başarıyla iade edildi. Durum 'Available' (Mevcut) olarak güncelleniyor.");
-
         book.setState(new AvailableState());
-    }
-
-    @Override
-    public void reportLost(Book book) {
-        System.out.println("Ödünçteki kitap kayıp olarak bildirildi. Durum 'Lost' (Kayıp) olarak güncelleniyor.");
-
-        book.setState(new LostState());
     }
 }

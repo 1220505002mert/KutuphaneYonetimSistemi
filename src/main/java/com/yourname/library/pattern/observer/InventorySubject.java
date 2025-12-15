@@ -5,8 +5,7 @@ import java.util.List;
 
 public class InventorySubject {
 
-    private List<IInventoryObserver> observers = new ArrayList<>();
-
+    private final List<IInventoryObserver> observers = new ArrayList<>();
 
     public void registerObserver(IInventoryObserver observer) {
         if (!observers.contains(observer)) {
@@ -14,11 +13,9 @@ public class InventorySubject {
         }
     }
 
-
     public void removeObserver(IInventoryObserver observer) {
         observers.remove(observer);
     }
-
 
     public void notifyObservers() {
         for (IInventoryObserver obs : observers) {

@@ -10,15 +10,11 @@ import javax.swing.*;
 
 public class LoginView {
     private JFrame frame;
-    private JTextField inputField;
-    private JPasswordField passwordField;
-    private JButton loginButton;
-    private JButton registerButton;
 
-    private UserService userService;
-    private BookDAO bookDAO;
-    private LoanDAO loanDAO;
-    private UserDAO userDAO;
+    private final UserService userService;
+    private final BookDAO bookDAO;
+    private final LoanDAO loanDAO;
+    private final UserDAO userDAO;
 
     public LoginView(UserService userService, BookDAO bookDAO, LoanDAO loanDAO, UserDAO userDAO) {
         this.userService = userService;
@@ -42,7 +38,7 @@ public class LoginView {
         inputLabel.setBounds(30, 50, 160, 25);
         panel.add(inputLabel);
 
-        inputField = new JTextField();
+        JTextField inputField = new JTextField();
         inputField.setBounds(190, 50, 220, 25);
         panel.add(inputField);
 
@@ -50,15 +46,15 @@ public class LoginView {
         passwordLabel.setBounds(30, 90, 80, 25);
         panel.add(passwordLabel);
 
-        passwordField = new JPasswordField();
+        JPasswordField passwordField = new JPasswordField();
         passwordField.setBounds(190, 90, 220, 25);
         panel.add(passwordField);
 
-        loginButton = new JButton("Giriş Yap");
+        JButton loginButton = new JButton("Giriş Yap");
         loginButton.setBounds(60, 150, 130, 30);
         panel.add(loginButton);
 
-        registerButton = new JButton("Kayıt Ol");
+        JButton registerButton = new JButton("Kayıt Ol");
         registerButton.setBounds(220, 150, 130, 30);
         panel.add(registerButton);
 
@@ -89,9 +85,8 @@ public class LoginView {
             }
         });
 
-        registerButton.addActionListener(e -> {
-            new RegisterView(userService, bookDAO, loanDAO);
-        });
+
+        registerButton.addActionListener(e -> new RegisterView(userService));
 
         frame.setVisible(true);
     }

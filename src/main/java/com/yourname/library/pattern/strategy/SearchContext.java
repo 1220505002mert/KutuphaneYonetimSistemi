@@ -4,13 +4,9 @@ import com.yourname.library.model.Book;
 import java.util.List;
 
 public class SearchContext {
-    private SearchStrategy strategy;
+    private final SearchStrategy strategy;
 
     public SearchContext(SearchStrategy strategy) {
-        this.strategy = strategy;
-    }
-
-    public void setStrategy(SearchStrategy strategy) {
         this.strategy = strategy;
     }
 

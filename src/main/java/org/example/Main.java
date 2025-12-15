@@ -14,7 +14,6 @@ public class Main {
 
         SwingUtilities.invokeLater(() -> {
             try {
-
                 if (DatabaseConnection.getInstance().getConnection() == null) {
                     JOptionPane.showMessageDialog(null,
                             "Veritabanına bağlanılamadı! Lütfen XAMPP/MySQL'in çalıştığından emin olun.",
@@ -25,17 +24,14 @@ public class Main {
 
                 UserDAO userDAO = new UserDAO();
                 BookDAO bookDAO = new BookDAO();
-
-
                 LoanDAO loanDAO = new LoanDAO(userDAO, bookDAO);
-
-
                 UserService userService = new UserService(userDAO);
 
                 new LoginView(userService, bookDAO, loanDAO, userDAO);
 
             } catch (Exception e) {
-                e.printStackTrace();
+
+                System.err.println("Uygulama başlatılırken kritik hata oluştu: " + e.getMessage());
                 JOptionPane.showMessageDialog(null, "Beklenmeyen bir hata oluştu: " + e.getMessage());
             }
         });

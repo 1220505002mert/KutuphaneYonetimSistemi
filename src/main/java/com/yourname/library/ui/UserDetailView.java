@@ -11,24 +11,24 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class UserDetailView {
     private JFrame frame;
-    private AbstractUser targetUser;
-    private UserService userService;
-    private LoanService loanService;
-    private BookService bookService;
-    private AbstractUser currentUser;
 
-    private JTable activeLoansTable, historyTable;
+    private final AbstractUser targetUser;
+    private final UserService userService;
+    private final LoanService loanService;
+    private final BookService bookService;
+    private final AbstractUser currentUser;
+
     private DefaultTableModel activeModel, historyModel;
-
 
     private JTextField nameField, surnameField, tcNoField, emailField, phoneField, numberField;
     private JPasswordField passwordField;
 
     private JComboBox<String> roleComboBox;
+
+    private JTable activeLoansTable;
 
     public UserDetailView(AbstractUser targetUser, UserService userService, LoanService loanService, BookService bookService, AbstractUser currentUser) {
         this.targetUser = targetUser;
@@ -70,10 +70,7 @@ public class UserDetailView {
         addLabelAndField(panel, "Ad:", nameField = new JTextField(targetUser.getFirstName()), y); y+=gap;
         addLabelAndField(panel, "Soyad:", surnameField = new JTextField(targetUser.getLastName()), y); y+=gap;
         addLabelAndField(panel, "T.C. No:", tcNoField = new JTextField(targetUser.getTcNo()), y); y+=gap;
-
-
         addLabelAndField(panel, "Okul No:", numberField = new JTextField(targetUser.getNumber()), y); y+=gap;
-
         addLabelAndField(panel, "E-posta:", emailField = new JTextField(targetUser.getEmail()), y); y+=gap;
         addLabelAndField(panel, "Telefon:", phoneField = new JTextField(targetUser.getPhone()), y); y+=gap;
 
@@ -123,7 +120,7 @@ public class UserDetailView {
             String selectedRole = (String) roleComboBox.getSelectedItem();
             boolean roleUpdated = true;
 
-            if (roleComboBox.isEnabled() && !targetUser.getUserType().equalsIgnoreCase(selectedRole)) {
+            if (selectedRole != null && roleComboBox.isEnabled() && !targetUser.getUserType().equalsIgnoreCase(selectedRole)) {
                 roleUpdated = userService.changeUserRole(targetUser.getId(), selectedRole);
             }
 
@@ -138,12 +135,13 @@ public class UserDetailView {
         return panel;
     }
 
-
     private JPanel createActiveLoansPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         String[] cols = {"ID", "Kitap", "Alım Tarihi", "Son Teslim", "Durum", "Gecikme Cezası"};
         activeModel = new DefaultTableModel(cols, 0);
+
         activeLoansTable = new JTable(activeModel);
+
         panel.add(new JScrollPane(activeLoansTable), BorderLayout.CENTER);
 
         JPanel btnPanel = new JPanel();
@@ -171,7 +169,9 @@ public class UserDetailView {
         JPanel panel = new JPanel(new BorderLayout());
         String[] cols = {"Kitap", "Alım Tarihi", "İade Tarihi", "Durum"};
         historyModel = new DefaultTableModel(cols, 0);
-        historyTable = new JTable(historyModel);
+
+        JTable historyTable = new JTable(historyModel);
+
         panel.add(new JScrollPane(historyTable), BorderLayout.CENTER);
         refreshHistory();
         return panel;
@@ -223,7 +223,7 @@ public class UserDetailView {
                     .filter(b -> b.getTitle().toLowerCase().contains(query.toLowerCase()) ||
                             b.getAuthor().toLowerCase().contains(query.toLowerCase()) ||
                             (b.getIsbn() != null && b.getIsbn().contains(query)))
-                    .collect(Collectors.toList());
+                    .toList();
 
             if (results.isEmpty()) { JOptionPane.showMessageDialog(frame, "Bulunamadı."); return; }
 

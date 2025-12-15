@@ -7,9 +7,11 @@ import java.util.stream.Collectors;
 public class AuthorSearchStrategy implements SearchStrategy {
     @Override
     public List<Book> search(List<Book> books, String query) {
-        return books.stream()
+        if (query == null || query.isEmpty()) return books;
+        String lowerQuery = query.toLowerCase();
 
-                .filter(b -> b.getAuthor() != null && b.getAuthor().toLowerCase().contains(query.toLowerCase()))
+        return books.stream()
+                .filter(b -> b.getAuthor() != null && b.getAuthor().toLowerCase().contains(lowerQuery))
                 .collect(Collectors.toList());
     }
 }

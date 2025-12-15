@@ -19,6 +19,7 @@ public abstract class AbstractUser {
         this.password = password;
         this.number = number;
         this.phone = phone;
+
     }
 
     public AbstractUser() {}

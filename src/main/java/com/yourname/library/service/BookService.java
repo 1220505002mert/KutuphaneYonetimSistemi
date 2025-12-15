@@ -7,12 +7,11 @@ import com.yourname.library.pattern.observer.InventorySubject;
 import java.util.List;
 
 public class BookService extends InventorySubject {
-    private BookDAO bookDAO;
+    private final BookDAO bookDAO;
 
     public BookService(BookDAO bookDAO) {
         this.bookDAO = bookDAO;
     }
-
 
     public void rateBook(int userId, int bookId, int rating) {
         if (rating < 1 || rating > 5) {
@@ -38,14 +37,6 @@ public class BookService extends InventorySubject {
         }
     }
 
-    public void reportBookLost(int bookId) {
-        Book book = bookDAO.getBookById(bookId);
-        if (book != null) {
-            book.getState().reportLost(book);
-            if (bookDAO.updateBook(book)) notifyObservers();
-        }
-    }
-
     public void addBook(Book book) {
         if (bookDAO.addBook(book)) notifyObservers();
     }
@@ -64,10 +55,5 @@ public class BookService extends InventorySubject {
 
     public Book getBookById(int id) {
         return bookDAO.getBookById(id);
-    }
-
-
-    public List<Book> searchBooks(String keyword) {
-        return bookDAO.searchBooks(keyword);
     }
 }

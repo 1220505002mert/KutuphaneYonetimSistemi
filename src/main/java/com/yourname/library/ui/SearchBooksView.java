@@ -16,12 +16,11 @@ public class SearchBooksView {
     private JTable bookTable;
     private JTextField queryField;
     private JComboBox<String> criteriaBox;
-    private JButton searchButton;
 
 
-    private BookService bookService;
-    private LoanService loanService;
-    private AbstractUser currentUser;
+    private final BookService bookService;
+    private final LoanService loanService;
+    private final AbstractUser currentUser;
 
     public SearchBooksView(BookService bookService, LoanService loanService, AbstractUser currentUser) {
         this.bookService = bookService;
@@ -40,7 +39,6 @@ public class SearchBooksView {
         JPanel mainPanel = new JPanel(new BorderLayout());
         frame.add(mainPanel);
 
-
         JPanel topPanel = new JPanel();
         topPanel.setLayout(new FlowLayout(FlowLayout.LEFT));
 
@@ -49,7 +47,7 @@ public class SearchBooksView {
         String[] searchTypes = {"Başlığa Göre", "Yazara Göre", "ISBN'e Göre", "Kategoriye Göre"};
         criteriaBox = new JComboBox<>(searchTypes);
 
-        searchButton = new JButton("Ara");
+        JButton searchButton = new JButton("Ara");
 
         topPanel.add(new JLabel("Arama:"));
         topPanel.add(queryField);
@@ -58,11 +56,9 @@ public class SearchBooksView {
 
         mainPanel.add(topPanel, BorderLayout.NORTH);
 
-
         bookTable = new JTable();
         JScrollPane scrollPane = new JScrollPane(bookTable);
         mainPanel.add(scrollPane, BorderLayout.CENTER);
-
 
         JPanel bottomPanel = new JPanel();
         JButton borrowButton = new JButton("Seçili Kitabı Ödünç Al");
@@ -71,15 +67,11 @@ public class SearchBooksView {
         bottomPanel.add(borrowButton);
         mainPanel.add(bottomPanel, BorderLayout.SOUTH);
 
-
-
         searchButton.addActionListener(e -> performSearch());
-
 
         borrowButton.addActionListener(e -> {
             int selectedRow = bookTable.getSelectedRow();
             if (selectedRow != -1) {
-
                 int bookId = (int) bookTable.getModel().getValueAt(selectedRow, 0);
                 Book selectedBook = bookService.getBookById(bookId);
 
@@ -87,10 +79,7 @@ public class SearchBooksView {
                     try {
                         loanService.borrowBook(currentUser, selectedBook);
                         JOptionPane.showMessageDialog(frame, "Kitap başarıyla ödünç alındı!");
-
-
                         performSearch();
-
                     } catch (Exception ex) {
                         JOptionPane.showMessageDialog(frame, "Hata: " + ex.getMessage(), "Ödünç Alma Hatası", JOptionPane.ERROR_MESSAGE);
                     }
@@ -100,7 +89,6 @@ public class SearchBooksView {
             }
         });
 
-
         fillTable(bookService.getAllBooks());
         frame.setVisible(true);
     }
@@ -109,25 +97,24 @@ public class SearchBooksView {
         String query = queryField.getText();
         String criteria = (String) criteriaBox.getSelectedItem();
 
+        if (criteria != null) {
+            SearchContext ctx = switch (criteria) {
+                case "Başlığa Göre" -> new SearchContext(new TitleSearchStrategy());
+                case "Yazara Göre" -> new SearchContext(new AuthorSearchStrategy());
+                case "ISBN'e Göre" -> new SearchContext(new ISBNSearchStrategy());
+                case "Kategoriye Göre" -> new SearchContext(new CategorySearchStrategy());
+                default -> null;
+            };
 
-        SearchContext ctx = null;
-        switch (criteria) {
-            case "Başlığa Göre": ctx = new SearchContext(new TitleSearchStrategy()); break;
-            case "Yazara Göre": ctx = new SearchContext(new AuthorSearchStrategy()); break;
-            case "ISBN'e Göre": ctx = new SearchContext(new ISBNSearchStrategy()); break;
-            case "Kategoriye Göre": ctx = new SearchContext(new CategorySearchStrategy()); break;
-        }
-
-        if (ctx != null) {
-            List<Book> allBooks = bookService.getAllBooks();
-
-            List<Book> results = query.isEmpty() ? allBooks : ctx.executeSearch(allBooks, query);
-            fillTable(results);
+            if (ctx != null) {
+                List<Book> allBooks = bookService.getAllBooks();
+                List<Book> results = query.isEmpty() ? allBooks : ctx.executeSearch(allBooks, query);
+                fillTable(results);
+            }
         }
     }
 
     private void fillTable(List<Book> books) {
-
         String[] columnNames = {"ID", "Başlık", "Yazar", "ISBN", "Kategori", "Durum", "Puan"};
         DefaultTableModel model = new DefaultTableModel(columnNames, 0) {
             @Override

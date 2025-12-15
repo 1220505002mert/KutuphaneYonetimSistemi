@@ -5,7 +5,7 @@ import com.yourname.library.model.AbstractUser;
 import java.util.List;
 
 public class UserService {
-    private UserDAO userDAO;
+    private final UserDAO userDAO;
 
     public UserService(UserDAO userDAO) {
         this.userDAO = userDAO;
@@ -44,7 +44,6 @@ public class UserService {
         return null;
     }
 
-
     public boolean changeUserRole(int userId, String newRole) {
         if (!newRole.equalsIgnoreCase("Student") && !newRole.equalsIgnoreCase("Staff") &&
                 !newRole.equalsIgnoreCase("Admin")) {
@@ -53,20 +52,15 @@ public class UserService {
         return userDAO.updateUserRole(userId, newRole);
     }
 
-
     public boolean updateUser(AbstractUser user) {
         return userDAO.updateUser(user);
     }
 
-    public boolean deleteUser(int userId) {
-        return userDAO.deleteUser(userId);
+    public void deleteUser(int userId) {
+        userDAO.deleteUser(userId);
     }
 
     public List<AbstractUser> getAllUsers() {
         return userDAO.getAllUsers();
-    }
-
-    public List<AbstractUser> searchUsers(String keyword) {
-        return userDAO.searchUsers(keyword);
     }
 }

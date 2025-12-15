@@ -9,6 +9,7 @@ import com.yourname.library.service.LoanService;
 import com.yourname.library.service.UserService;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.List;
@@ -18,96 +19,114 @@ public class ManageUsersView {
     private JFrame frame;
     private JTable usersTable;
     private DefaultTableModel tableModel;
-    private UserService userService;
-    private AbstractUser currentUser;
+
+    private final UserService userService;
+    private final AbstractUser currentUser;
+
     private JTextField searchField;
     private JComboBox<String> criteriaBox;
+    private JButton searchBtn, clearBtn;
+    private JButton addUserBtn, detailsBtn, deleteBtn, refreshBtn;
 
     public ManageUsersView(UserService userService, AbstractUser currentUser) {
         this.userService = userService;
         this.currentUser = currentUser;
-        initialize();
+        initUserInterface();
     }
 
-    private void initialize() {
+    private void initUserInterface() {
         frame = new JFrame("Kullanıcı Yönetimi");
         frame.setSize(1000, 600);
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         frame.setLocationRelativeTo(null);
 
-        JPanel panel = new JPanel(new BorderLayout());
-        frame.add(panel);
+        JPanel mainPanel = new JPanel(new BorderLayout());
+        mainPanel.setBorder(new EmptyBorder(10, 10, 10, 10));
+        frame.add(mainPanel);
 
+        mainPanel.add(setupFilterPanel(), BorderLayout.NORTH);
+        mainPanel.add(setupUserTable(), BorderLayout.CENTER);
+        mainPanel.add(setupActionButtons(), BorderLayout.SOUTH);
 
-        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        searchPanel.add(new JLabel("Arama:"));
-        searchField = new JTextField(20);
-        searchPanel.add(searchField);
+        configureEvents();
+
+        refreshTable(userService.getAllUsers());
+        frame.setVisible(true);
+    }
+
+    private JPanel setupFilterPanel() {
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
+        panel.setBorder(BorderFactory.createTitledBorder("Kullanıcı Filtreleme"));
+
+        JLabel lblInfo = new JLabel("Hızlı Ara:");
+        lblInfo.setFont(new Font("Arial", Font.BOLD, 12));
+        panel.add(lblInfo);
+
+        searchField = new JTextField(15);
+        panel.add(searchField);
 
         String[] criteria = {"Tümü", "Ad", "Soyad", "TC No", "E-posta", "Okul No"};
         criteriaBox = new JComboBox<>(criteria);
-        searchPanel.add(criteriaBox);
+        criteriaBox.setBackground(Color.WHITE);
+        panel.add(criteriaBox);
 
-        JButton searchBtn = new JButton("Ara");
-        JButton clearBtn = new JButton("Temizle");
-        searchPanel.add(searchBtn);
-        searchPanel.add(clearBtn);
-        panel.add(searchPanel, BorderLayout.NORTH);
+        searchBtn = new JButton("Ara");
+        searchBtn.setToolTipText("Kriterlere göre filtrele");
+        panel.add(searchBtn);
 
+        clearBtn = new JButton("Temizle");
+        panel.add(clearBtn);
 
+        return panel;
+    }
+
+    private JScrollPane setupUserTable() {
         String[] columns = {"ID", "Ad", "Soyad", "TC No", "E-posta", "Tip", "Okul No", "Telefon"};
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) { return false; }
         };
         usersTable = new JTable(tableModel);
-        panel.add(new JScrollPane(usersTable), BorderLayout.CENTER);
-        refreshTable(userService.getAllUsers());
+        usersTable.setFillsViewportHeight(true);
+        return new JScrollPane(usersTable);
+    }
 
+    private JPanel setupActionButtons() {
+        JPanel btnPanel = new JPanel(new GridLayout(1, 4, 10, 0));
+        btnPanel.setBorder(new EmptyBorder(10, 0, 0, 0));
 
-        JPanel btnPanel = new JPanel();
-
-        JButton addUserBtn = new JButton("+ Yeni Kullanıcı Ekle");
-        addUserBtn.setBackground(new Color(144, 238, 144));
-
-        JButton detailsBtn = new JButton("Detaylar & İşlemler");
-        detailsBtn.setBackground(Color.CYAN);
-
-        JButton deleteBtn = new JButton("Kullanıcı Sil");
-        deleteBtn.setBackground(new Color(255, 102, 102));
-
-        JButton refreshBtn = new JButton("Yenile");
-        refreshBtn.setBackground(Color.LIGHT_GRAY);
+        addUserBtn = generateButton("+ Yeni Kullanıcı Ekle", new Color(144, 238, 144));
+        detailsBtn = generateButton("Detaylar & İşlemler", Color.CYAN);
+        deleteBtn = generateButton("Kullanıcı Sil", new Color(255, 102, 102));
+        refreshBtn = generateButton("Tabloyu Yenile", Color.LIGHT_GRAY);
 
         btnPanel.add(addUserBtn);
         btnPanel.add(detailsBtn);
         btnPanel.add(deleteBtn);
         btnPanel.add(refreshBtn);
 
-        panel.add(btnPanel, BorderLayout.SOUTH);
+        return btnPanel;
+    }
 
+    private JButton generateButton(String title, Color color) {
+        JButton button = new JButton(title);
+        button.setBackground(color);
+        button.setFont(new Font("Arial", Font.PLAIN, 12));
+        return button;
+    }
 
-
+    private void configureEvents() {
         searchBtn.addActionListener(e -> {
             String keyword = searchField.getText().trim().toLowerCase();
             String selectedCriteria = (String) criteriaBox.getSelectedItem();
-            if (!keyword.isEmpty()) {
-                List<AbstractUser> filteredUsers = userService.getAllUsers().stream().filter(u -> {
-                    switch (selectedCriteria) {
-                        case "Ad": return u.getFirstName().toLowerCase().contains(keyword);
-                        case "Soyad": return u.getLastName().toLowerCase().contains(keyword);
-                        case "TC No": return u.getTcNo() != null && u.getTcNo().contains(keyword);
-                        case "E-posta": return u.getEmail().toLowerCase().contains(keyword);
-                        case "Okul No": return u.getNumber() != null && u.getNumber().contains(keyword);
-                        default: return u.getFirstName().toLowerCase().contains(keyword) ||
-                                u.getLastName().toLowerCase().contains(keyword) ||
-                                (u.getTcNo() != null && u.getTcNo().contains(keyword)) ||
-                                u.getEmail().toLowerCase().contains(keyword) ||
-                                (u.getNumber() != null && u.getNumber().contains(keyword));
-                    }
-                }).collect(Collectors.toList());
-                refreshTable(filteredUsers);
-            } else { refreshTable(userService.getAllUsers()); }
+            if (!keyword.isEmpty() && selectedCriteria != null) {
+                List<AbstractUser> filtered = userService.getAllUsers().stream()
+                        .filter(u -> checkMatch(u, selectedCriteria, keyword))
+                        .collect(Collectors.toList());
+                refreshTable(filtered);
+            } else {
+                refreshTable(userService.getAllUsers());
+            }
         });
 
         clearBtn.addActionListener(e -> {
@@ -116,12 +135,7 @@ public class ManageUsersView {
             refreshTable(userService.getAllUsers());
         });
 
-        addUserBtn.addActionListener(e -> {
-            UserDAO uDAO = new UserDAO();
-            BookDAO bDAO = new BookDAO();
-            LoanDAO lDAO = new LoanDAO(uDAO, bDAO);
-            new RegisterView(userService, bDAO, lDAO);
-        });
+        addUserBtn.addActionListener(e -> new RegisterView(userService));
 
         detailsBtn.addActionListener(e -> {
             int row = usersTable.getSelectedRow();
@@ -129,17 +143,14 @@ public class ManageUsersView {
                 int userId = (int) tableModel.getValueAt(row, 0);
                 UserDAO tempUserDAO = new UserDAO();
                 AbstractUser selectedUser = tempUserDAO.getUserById(userId);
-
                 if (selectedUser != null) {
                     BookDAO bDAO = new BookDAO();
                     LoanDAO lDAO = new LoanDAO(tempUserDAO, bDAO);
-                    BookService bService = new BookService(bDAO);
-                    LoanService lService = new LoanService(lDAO, bService);
-
-
-                    new UserDetailView(selectedUser, userService, lService, bService, currentUser);
+                    new UserDetailView(selectedUser, userService, new LoanService(lDAO, new BookService(bDAO)), new BookService(bDAO), currentUser);
                 }
-            } else { JOptionPane.showMessageDialog(frame, "Lütfen bir kullanıcı seçin."); }
+            } else {
+                JOptionPane.showMessageDialog(frame, "Lütfen bir kullanıcı seçin.");
+            }
         });
 
         deleteBtn.addActionListener(e -> {
@@ -150,17 +161,33 @@ public class ManageUsersView {
                     userService.deleteUser(id);
                     refreshTable(userService.getAllUsers());
                 }
-            } else { JOptionPane.showMessageDialog(frame, "Seçim yapınız."); }
+            } else {
+                JOptionPane.showMessageDialog(frame, "Seçim yapınız.");
+            }
         });
-
 
         refreshBtn.addActionListener(e -> {
             searchField.setText("");
             criteriaBox.setSelectedIndex(0);
             refreshTable(userService.getAllUsers());
         });
+    }
 
-        frame.setVisible(true);
+    private boolean checkMatch(AbstractUser u, String criteria, String keyword) {
+        String fName = u.getFirstName().toLowerCase();
+        String lName = u.getLastName().toLowerCase();
+        String tc = u.getTcNo() != null ? u.getTcNo() : "";
+        String mail = u.getEmail().toLowerCase();
+        String num = u.getNumber() != null ? u.getNumber() : "";
+
+        return switch (criteria) {
+            case "Ad" -> fName.contains(keyword);
+            case "Soyad" -> lName.contains(keyword);
+            case "TC No" -> tc.contains(keyword);
+            case "E-posta" -> mail.contains(keyword);
+            case "Okul No" -> num.contains(keyword);
+            default -> fName.contains(keyword) || lName.contains(keyword) || tc.contains(keyword) || mail.contains(keyword) || num.contains(keyword);
+        };
     }
 
     private void refreshTable(List<AbstractUser> users) {

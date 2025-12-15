@@ -8,25 +8,22 @@ public class DatabaseConnection {
     private static DatabaseConnection instance;
     private Connection connection;
 
-
-    private final String url = "jdbc:mysql://localhost:3306/library_db?useUnicode=true&characterEncoding=utf8";
-    private final String username = "root";
-    private final String password = "";
-
-
     private DatabaseConnection() {
-        try {
+        // Field yerine yerel değişken yapıldı (Sadece burada kullanılıyorlar)
+        String url = "jdbc:mysql://localhost:3306/library_db?useUnicode=true&characterEncoding=utf8";
+        String username = "root";
+        String password = "";
 
+        try {
             Class.forName("com.mysql.cj.jdbc.Driver");
             connection = DriverManager.getConnection(url, username, password);
             System.out.println("Veritabanına başarıyla bağlanıldı.");
         } catch (ClassNotFoundException e) {
-            System.out.println("HATA: MySQL JDBC sürücüsü bulunamadı. Lütfen kütüphaneyi (JAR) eklediğinizden emin olun.");
-            e.printStackTrace();
+            System.err.println("HATA: MySQL JDBC sürücüsü bulunamadı. Lütfen kütüphaneyi (JAR) eklediğinizden emin olun.");
+            System.err.println("Detay: " + e.getMessage());
         } catch (SQLException e) {
-            System.out.println("HATA: Veritabanına bağlanılamadı. XAMPP/MySQL açık mı?");
-            System.out.println("Hata Detayı: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("HATA: Veritabanına bağlanılamadı. XAMPP/MySQL açık mı?");
+            System.err.println("Hata Detayı: " + e.getMessage());
         }
     }
 

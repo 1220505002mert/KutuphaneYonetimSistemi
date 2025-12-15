@@ -2,18 +2,16 @@ package com.yourname.library.ui;
 
 import com.yourname.library.util.SystemConfig;
 import javax.swing.*;
-import java.awt.*;
 
 public class ManageConfigView {
-    private JFrame frame;
-    private JTextField limitField, daysField, fineField;
 
     public ManageConfigView() {
         initialize();
     }
 
     private void initialize() {
-        frame = new JFrame("Sistem Ayarları");
+
+        JFrame frame = new JFrame("Sistem Ayarları");
         frame.setSize(400, 300);
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         frame.setLocationRelativeTo(null);
@@ -24,33 +22,32 @@ public class ManageConfigView {
         int y = 30;
         int gap = 40;
 
-
         JLabel lblLimit = new JLabel("Maks. Kitap Limiti:");
         lblLimit.setBounds(30, y, 150, 25);
         panel.add(lblLimit);
-        limitField = new JTextField(String.valueOf(SystemConfig.getInstance().getMaxBorrowLimit()));
+
+        JTextField limitField = new JTextField(String.valueOf(SystemConfig.getInstance().getMaxBorrowLimit()));
         limitField.setBounds(180, y, 150, 25);
         panel.add(limitField);
         y += gap;
 
-
         JLabel lblDays = new JLabel("Ödünç Süresi (Gün):");
         lblDays.setBounds(30, y, 150, 25);
         panel.add(lblDays);
-        daysField = new JTextField(String.valueOf(SystemConfig.getInstance().getLoanPeriodDays()));
+
+        JTextField daysField = new JTextField(String.valueOf(SystemConfig.getInstance().getLoanPeriodDays()));
         daysField.setBounds(180, y, 150, 25);
         panel.add(daysField);
         y += gap;
 
-
         JLabel lblFine = new JLabel("Günlük Ceza (TL):");
         lblFine.setBounds(30, y, 150, 25);
         panel.add(lblFine);
-        fineField = new JTextField(String.valueOf(SystemConfig.getInstance().getDailyFine()));
+
+        JTextField fineField = new JTextField(String.valueOf(SystemConfig.getInstance().getDailyFine()));
         fineField.setBounds(180, y, 150, 25);
         panel.add(fineField);
         y += 50;
-
 
         JButton saveBtn = new JButton("Ayarları Kaydet");
         saveBtn.setBounds(100, y, 200, 35);
@@ -66,7 +63,6 @@ public class ManageConfigView {
                     JOptionPane.showMessageDialog(frame, "Lütfen mantıklı pozitif değerler girin!", "Hata", JOptionPane.WARNING_MESSAGE);
                     return;
                 }
-
 
                 SystemConfig.getInstance().setMaxBorrowLimit(limit);
                 SystemConfig.getInstance().setLoanPeriodDays(days);

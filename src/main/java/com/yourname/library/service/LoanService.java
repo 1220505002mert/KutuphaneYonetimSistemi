@@ -10,21 +10,19 @@ import java.util.Date;
 import java.util.List;
 
 public class LoanService {
-    private LoanDAO loanDAO;
-    private BookService bookService;
-
+    private final LoanDAO loanDAO;
+    private final BookService bookService;
 
     public LoanService(LoanDAO loanDAO, BookService bookService) {
         this.loanDAO = loanDAO;
         this.bookService = bookService;
     }
 
-    public Loan borrowBook(AbstractUser user, Book book) {
+    public void borrowBook(AbstractUser user, Book book) {
 
         if (!"Available".equalsIgnoreCase(book.getStatus()) && !"Mevcut".equalsIgnoreCase(book.getStatus())) {
             throw new IllegalStateException("Bu kitap şu an ödünç alınamaz!");
         }
-
 
         int currentLoans = getActiveLoansByUser(user).size();
         int limit = com.yourname.library.util.SystemConfig.getInstance().getMaxBorrowLimit();
@@ -32,7 +30,6 @@ public class LoanService {
         if (currentLoans >= limit) {
             throw new IllegalStateException("Maksimum ödünç alma sınırına (" + limit + " kitap) ulaştınız! Lütfen önce kitap iade edin.");
         }
-
 
         Date now = new Date();
         Calendar cal = Calendar.getInstance();
@@ -42,34 +39,27 @@ public class LoanService {
         cal.add(Calendar.DAY_OF_YEAR, days);
         Date dueDate = cal.getTime();
 
-
         Loan loan = new Loan(0, user, book, now, dueDate);
         loanDAO.addLoan(loan);
         bookService.borrowBook(book.getId());
-
-        return loan;
     }
 
     public void returnBook(int loanId) {
         Loan loan = loanDAO.getLoanById(loanId);
 
         if (loan != null) {
-
             loan.setActualReturnDate(new Date());
             loan.setStatus("Returned");
 
             bookService.returnBook(loan.getBook().getId());
 
             loanDAO.updateLoan(loan);
-
-
         }
     }
 
     public List<Loan> getAllLoans() {
         return loanDAO.getAllLoans();
     }
-
 
     public List<Loan> getActiveLoansByUser(AbstractUser user) {
         List<Loan> allLoans = loanDAO.getAllLoans();
@@ -78,7 +68,6 @@ public class LoanService {
                 .filter(l -> l.getUser().getId() == user.getId() && "Active".equals(l.getStatus()))
                 .toList();
     }
-
 
     public List<Loan> getLoanHistoryByUser(AbstractUser user) {
         List<Loan> allLoans = loanDAO.getAllLoans();

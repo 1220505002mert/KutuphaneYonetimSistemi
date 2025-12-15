@@ -14,11 +14,4 @@ public class AvailableState implements BookState {
     public void returnBook(Book book) {
         System.out.println("HATA: Bu kitap zaten kütüphanede (Mevcut). İade alınamaz.");
     }
-
-    @Override
-    public void reportLost(Book book) {
-        System.out.println("Kitap kayıp olarak bildirildi. Durum 'Lost' (Kayıp) olarak güncelleniyor.");
-
-        book.setState(new LostState());
-    }
 }

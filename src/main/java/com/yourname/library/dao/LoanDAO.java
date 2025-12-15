@@ -8,10 +8,14 @@ import com.yourname.library.util.DatabaseConnection;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class LoanDAO {
-    private UserDAO userDAO;
-    private BookDAO bookDAO;
+    private static final Logger LOGGER = Logger.getLogger(LoanDAO.class.getName());
+
+    private final UserDAO userDAO;
+    private final BookDAO bookDAO;
 
     public LoanDAO(UserDAO userDAO, BookDAO bookDAO) {
         this.userDAO = userDAO;
@@ -22,7 +26,6 @@ public class LoanDAO {
         this.userDAO = new UserDAO();
         this.bookDAO = new BookDAO();
     }
-
 
     private static class LoanRawData {
         int id;
@@ -57,7 +60,7 @@ public class LoanDAO {
 
             ps.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Ödünç eklenirken hata: " + e.getMessage(), e);
         }
     }
 
@@ -83,9 +86,8 @@ public class LoanDAO {
                 ));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Tüm ödünçler listelenirken hata", e);
         }
-
 
         for (LoanRawData data : rawDataList) {
             AbstractUser user = userDAO.getUserById(data.userId);
@@ -133,7 +135,7 @@ public class LoanDAO {
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "ID ile ödünç getirilirken hata: " + id, e);
         }
 
         if (data != null) {
@@ -167,18 +169,7 @@ public class LoanDAO {
             ps.setInt(7, loan.getId());
             ps.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public void deleteLoan(Loan loan) {
-        String sql = "DELETE FROM loans WHERE id = ?";
-        try (Connection conn = DatabaseConnection.getInstance().getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, loan.getId());
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Ödünç güncellenirken hata ID: " + loan.getId(), e);
         }
     }
 }

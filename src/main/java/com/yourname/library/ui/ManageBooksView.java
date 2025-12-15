@@ -14,9 +14,13 @@ public class ManageBooksView implements IInventoryObserver {
     private JFrame frame;
     private JTable booksTable;
     private DefaultTableModel tableModel;
-    private BookService bookService;
+    private final BookService bookService;
+
+
     private JTextField searchField;
     private JComboBox<String> criteriaBox;
+    private JButton searchBtn, clearBtn;
+    private JButton addButton, updateButton, deleteButton, refreshButton;
 
     public ManageBooksView(BookService bookService) {
         this.bookService = bookService;
@@ -30,12 +34,25 @@ public class ManageBooksView implements IInventoryObserver {
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         frame.setLocationRelativeTo(null);
 
-        JPanel panel = new JPanel(new BorderLayout());
-        frame.add(panel);
+        JPanel mainPanel = new JPanel(new BorderLayout());
+        frame.add(mainPanel);
 
+
+        mainPanel.add(createTopPanel(), BorderLayout.NORTH);
+        mainPanel.add(createCenterPanel(), BorderLayout.CENTER);
+        mainPanel.add(createBottomPanel(), BorderLayout.SOUTH);
+
+        setupListeners();
+
+        refreshTable(bookService.getAllBooks());
+        frame.setVisible(true);
+    }
+
+    private JPanel createTopPanel() {
 
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         searchPanel.add(new JLabel("Arama:"));
+
         searchField = new JTextField(20);
         searchPanel.add(searchField);
 
@@ -43,64 +60,48 @@ public class ManageBooksView implements IInventoryObserver {
         criteriaBox = new JComboBox<>(criteria);
         searchPanel.add(criteriaBox);
 
-        JButton searchBtn = new JButton("Ara");
-        JButton clearBtn = new JButton("Temizle");
+        searchBtn = new JButton("Ara");
+        clearBtn = new JButton("Temizle");
         searchPanel.add(searchBtn);
         searchPanel.add(clearBtn);
-        panel.add(searchPanel, BorderLayout.NORTH);
 
+        return searchPanel;
+    }
 
+    private JScrollPane createCenterPanel() {
         String[] columns = {"ID", "Başlık", "Yazar", "Kategori", "ISBN", "Yayınevi", "Yıl", "Durum", "Puan"};
         tableModel = new DefaultTableModel(columns, 0) {
             @Override public boolean isCellEditable(int row, int column) { return false; }
         };
         booksTable = new JTable(tableModel);
-        panel.add(new JScrollPane(booksTable), BorderLayout.CENTER);
+        return new JScrollPane(booksTable);
+    }
 
-
+    private JPanel createBottomPanel() {
         JPanel buttonPanel = new JPanel();
 
-        JButton addButton = new JButton("+ Yeni Kitap Ekle");
-        addButton.setBackground(new Color(144, 238, 144));
-
-        JButton updateButton = new JButton("Kitap Güncelle");
-        updateButton.setBackground(Color.CYAN);
-
-        JButton deleteButton = new JButton("Kitap Sil");
-        deleteButton.setBackground(new Color(255, 102, 102));
-
-        JButton refreshButton = new JButton("Kitapları Yenile");
-        refreshButton.setBackground(Color.LIGHT_GRAY);
+        addButton = createStyledButton("+ Yeni Kitap Ekle", new Color(144, 238, 144));
+        updateButton = createStyledButton("Kitap Güncelle", Color.CYAN);
+        deleteButton = createStyledButton("Kitap Sil", new Color(255, 102, 102));
+        refreshButton = createStyledButton("Kitapları Yenile", Color.LIGHT_GRAY);
 
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(refreshButton);
-        panel.add(buttonPanel, BorderLayout.SOUTH);
 
+        return buttonPanel;
+    }
 
+    private void setupListeners() {
         searchBtn.addActionListener(e -> {
             String keyword = searchField.getText().trim().toLowerCase();
             String selectedCriteria = (String) criteriaBox.getSelectedItem();
-
-            if (!keyword.isEmpty()) {
+            if (!keyword.isEmpty() && selectedCriteria != null) {
                 List<Book> allBooks = bookService.getAllBooks();
-                List<Book> filteredBooks = allBooks.stream()
-                        .filter(b -> {
-                            switch (selectedCriteria) {
-                                case "Başlık": return b.getTitle().toLowerCase().contains(keyword);
-                                case "Yazar": return b.getAuthor().toLowerCase().contains(keyword);
-                                case "ISBN": return b.getIsbn() != null && b.getIsbn().contains(keyword);
-                                case "Kategori": return b.getCategory().toLowerCase().contains(keyword);
-                                default:
-                                    return b.getTitle().toLowerCase().contains(keyword) ||
-                                            b.getAuthor().toLowerCase().contains(keyword) ||
-                                            (b.getIsbn() != null && b.getIsbn().contains(keyword)) ||
-                                            b.getCategory().toLowerCase().contains(keyword);
-                            }
-                        })
-                        .collect(Collectors.toList());
-                refreshTable(filteredBooks);
+                refreshTable(allBooks.stream()
+                        .filter(b -> isMatched(b, selectedCriteria, keyword))
+                        .collect(Collectors.toList()));
             } else {
                 refreshTable(bookService.getAllBooks());
             }
@@ -128,9 +129,27 @@ public class ManageBooksView implements IInventoryObserver {
                 JOptionPane.showMessageDialog(frame, "Seçim yapınız.");
             }
         });
+    }
 
-        refreshTable(bookService.getAllBooks());
-        frame.setVisible(true);
+    private JButton createStyledButton(String text, Color bg) {
+        JButton btn = new JButton(text);
+        btn.setBackground(bg);
+        return btn;
+    }
+
+    private boolean isMatched(Book b, String criteria, String keyword) {
+        String title = b.getTitle() != null ? b.getTitle().toLowerCase() : "";
+        String author = b.getAuthor() != null ? b.getAuthor().toLowerCase() : "";
+        String category = b.getCategory() != null ? b.getCategory().toLowerCase() : "";
+        String isbn = b.getIsbn() != null ? b.getIsbn() : "";
+
+        return switch (criteria) {
+            case "Başlık" -> title.contains(keyword);
+            case "Yazar" -> author.contains(keyword);
+            case "ISBN" -> isbn.contains(keyword);
+            case "Kategori" -> category.contains(keyword);
+            default -> title.contains(keyword) || author.contains(keyword) || isbn.contains(keyword) || category.contains(keyword);
+        };
     }
 
     @Override
@@ -141,11 +160,10 @@ public class ManageBooksView implements IInventoryObserver {
     private void refreshTable(List<Book> books) {
         tableModel.setRowCount(0);
         for (Book b : books) {
-            Object[] row = {
+            tableModel.addRow(new Object[]{
                     b.getId(), b.getTitle(), b.getAuthor(), b.getCategory(),
                     b.getIsbn(), b.getPublisher(), b.getPublishYear(), b.getStatus(), b.getAvgRating()
-            };
-            tableModel.addRow(row);
+            });
         }
     }
 
@@ -156,14 +174,12 @@ public class ManageBooksView implements IInventoryObserver {
         JTextField isbnField = new JTextField();
         JTextField publisherField = new JTextField();
         JTextField yearField = new JTextField();
-
         Object[] message = { "Başlık:", titleField, "Yazar:", authorField, "Kategori:", categoryField, "ISBN:", isbnField, "Yayınevi:", publisherField, "Yıl:", yearField };
 
         if (JOptionPane.showConfirmDialog(frame, message, "Yeni Kitap", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
             try {
                 int year = Integer.parseInt(yearField.getText());
-                Book newBook = new Book(titleField.getText(), authorField.getText(), categoryField.getText(), isbnField.getText(), publisherField.getText(), year);
-                bookService.addBook(newBook);
+                bookService.addBook(new Book(titleField.getText(), authorField.getText(), categoryField.getText(), isbnField.getText(), publisherField.getText(), year));
             } catch (Exception ex) { JOptionPane.showMessageDialog(frame, "Hata: " + ex.getMessage()); }
         }
     }
@@ -171,10 +187,8 @@ public class ManageBooksView implements IInventoryObserver {
     private void showUpdateBookDialog() {
         int row = booksTable.getSelectedRow();
         if (row == -1) { JOptionPane.showMessageDialog(frame, "Seçim yapın."); return; }
-
         int id = (int) tableModel.getValueAt(row, 0);
         Book book = bookService.getBookById(id);
-
         if(book != null) {
             JTextField titleField = new JTextField(book.getTitle());
             JTextField authorField = new JTextField(book.getAuthor());
@@ -182,7 +196,6 @@ public class ManageBooksView implements IInventoryObserver {
             JTextField isbnField = new JTextField(book.getIsbn());
             JTextField publisherField = new JTextField(book.getPublisher());
             JTextField yearField = new JTextField(String.valueOf(book.getPublishYear()));
-
             Object[] message = { "Başlık:", titleField, "Yazar:", authorField, "Kategori:", categoryField, "ISBN:", isbnField, "Yayınevi:", publisherField, "Yıl:", yearField };
 
             if (JOptionPane.showConfirmDialog(frame, message, "Güncelle", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {

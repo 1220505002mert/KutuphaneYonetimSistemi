@@ -3,32 +3,15 @@ package com.yourname.library.ui;
 import com.yourname.library.model.AbstractUser;
 import com.yourname.library.pattern.factory.UserFactory;
 import com.yourname.library.service.UserService;
-import com.yourname.library.dao.BookDAO;
-import com.yourname.library.dao.LoanDAO;
 
 import javax.swing.*;
 
 public class RegisterView {
     private JFrame frame;
-
     private JTextField firstNameField, lastNameField, tcNoField, emailField, numberField, phoneField;
     private JPasswordField passwordField, confirmPasswordField;
 
-
-    private JButton registerButton;
-    private UserService userService;
-
-
-    private BookDAO bookDAO;
-    private LoanDAO loanDAO;
-
-    public RegisterView(UserService userService, BookDAO bookDAO, LoanDAO loanDAO) {
-        this.userService = userService;
-        this.bookDAO = bookDAO;
-        this.loanDAO = loanDAO;
-        initialize();
-    }
-
+    private final UserService userService;
 
     public RegisterView(UserService userService) {
         this.userService = userService;
@@ -48,24 +31,12 @@ public class RegisterView {
         int y = 30;
         int gap = 40;
 
-
         addLabelAndField(panel, "Ad:", firstNameField = new JTextField(), y); y+=gap;
-
-
         addLabelAndField(panel, "Soyad:", lastNameField = new JTextField(), y); y+=gap;
-
-
         addLabelAndField(panel, "T.C. No:", tcNoField = new JTextField(), y); y+=gap;
-
-
         addLabelAndField(panel, "E-posta:", emailField = new JTextField(), y); y+=gap;
-
-
         addLabelAndField(panel, "Telefon:", phoneField = new JTextField(), y); y+=gap;
-
-
         addLabelAndField(panel, "Okul No:", numberField = new JTextField(), y); y+=gap;
-
 
         JLabel passLabel = new JLabel("Şifre:");
         passLabel.setBounds(50, y, 100, 25);
@@ -83,8 +54,7 @@ public class RegisterView {
         panel.add(confirmPasswordField);
         y+=50;
 
-
-        registerButton = new JButton("Kayıt Ol");
+        JButton registerButton = new JButton("Kayıt Ol");
         registerButton.setBounds(160, y, 120, 30);
         panel.add(registerButton);
 
@@ -98,13 +68,11 @@ public class RegisterView {
             String pass = new String(passwordField.getPassword());
             String confirmPass = new String(confirmPasswordField.getPassword());
 
-
             if(fName.isEmpty() || lName.isEmpty() || tcNo.isEmpty() || email.isEmpty() ||
                     phone.isEmpty() || number.isEmpty() || pass.isEmpty()) {
                 JOptionPane.showMessageDialog(frame, "Lütfen tüm alanları doldurun.", "Hata", JOptionPane.ERROR_MESSAGE);
                 return;
             }
-
 
             if(!pass.equals(confirmPass)) {
                 JOptionPane.showMessageDialog(frame, "Şifreler eşleşmiyor.", "Hata", JOptionPane.ERROR_MESSAGE);
@@ -112,9 +80,7 @@ public class RegisterView {
             }
 
             try {
-
                 AbstractUser newUser = UserFactory.createUser("Student", 0, fName, lName, tcNo, email, pass, number, phone);
-
 
                 if(userService.registerUser(newUser)) {
                     JOptionPane.showMessageDialog(frame, "Kayıt Başarılı! Giriş yapabilirsiniz.");

@@ -9,7 +9,6 @@ public abstract class AbstractBook {
     protected String publisher;
     protected int publishYear;
 
-
     public AbstractBook(int id, String title, String author, String category, String isbn, String publisher, int publishYear) {
         this.id = id;
         this.title = title;
@@ -20,10 +19,7 @@ public abstract class AbstractBook {
         this.publishYear = publishYear;
     }
 
-
     public AbstractBook() {}
-
-
 
     public int getId() {
         return id;
@@ -74,5 +70,5 @@ public abstract class AbstractBook {
         this.publishYear = publishYear;
     }
 
-    public abstract String getBookType();
+
 }
