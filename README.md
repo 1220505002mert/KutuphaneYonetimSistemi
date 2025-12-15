@@ -1,123 +1,123 @@
-### Kütüphane Yönetim Sistemi Projesi İçin README
+### Kütüphane Yönetim Sistemi Projesi
 
 ---
 
-#### Proje Genel Bakış
+#### 📂 Proje Genel Bakış
 
-Bu proje, Java kullanılarak Swing ile geliştirilmiş bir **Kütüphane Yönetim Sistemi** uygulamasıdır. Uygulama, kitap yönetimi, kullanıcı yönetimi (öğrenci ve personel), ödünç alma ve iade işlemleri, kullanıcı giriş doğrulama gibi özellikleri destekler. Projede **Singleton**, **Factory**, **Strategy**, **Decorator**, **Observer** ve **State** tasarım desenleri, modülerlik ve ölçeklenebilirlik sağlamak amacıyla kullanılmıştır.
+Bu proje, Java kullanılarak Swing arayüzü ile geliştirilmiş kapsamlı bir **Kütüphane Yönetim Sistemi** uygulamasıdır. Uygulama; kitap envanter takibi, detaylı kullanıcı yönetimi (öğrenci ve personel), ödünç/iade döngüsü ve ceza hesaplama gibi özellikleri içerir.
+
+Yazılım mimarisinde sürdürülebilirlik ve esneklik sağlamak amacıyla **Singleton**, **Factory**, **Strategy**, **Decorator**, **Observer** ve **State** tasarım desenleri aktif olarak kullanılmıştır.
 
 ---
 
-#### Temel Özellikler
+#### ✨ Temel Özellikler
 
 1. **Kullanıcı Yönetimi**:
-   - Öğrenci ve personel rolleri desteklenir.
-   - Kullanıcı kaydı, giriş yapma ve profil yönetimi sağlanır.
-   - Kullanıcılar, kişisel bilgilerini güncelleyebilir ve şifrelerini değiştirebilir.
+    - **Öğrenci ve Personel/Admin** rolleri ile ayrıştırılmış yetkilendirme.
+    - Kayıt olma, güvenli giriş yapma ve profil (bilgi/şifre) güncelleme.
+    - Personel paneli üzerinden tüm üyelerin yönetimi.
 
-2. **Kitap Yönetimi**:
-   - Kitap ekleme, güncelleme ve silme işlemleri yapılabilir.
-   - Mevcut, ödünç alınmış ve kayıp kitaplar görüntülenebilir.
-   - Kitap ödünç alma ve iade etme işlemleri, durum yönetimi ile sağlanır.
+2. **Kitap ve Envanter Yönetimi**:
+    - Kitap ekleme, güncelleme ve silme (CRUD) işlemleri.
+    - Kitapların anlık durum takibi (Mevcut veya Ödünçte).
+    - **Observer Deseni** sayesinde envanter güncellemelerinin arayüze anlık yansıması.
 
-3. **Arama Fonksiyonu**:
-   - Kitapları başlık, yazar veya konuya göre arama desteği sağlanır (**Strategy Deseni** kullanılmıştır).
+3. **Ödünç ve İade Sistemi**:
+    - Kitap ödünç alma ve iade etme süreçleri.
+    - Gecikmiş kitaplar için gün bazlı otomatik **ceza hesaplama**.
+    - Kullanıcıların kendi ödünç geçmişlerini ve cezalarını görüntülemesi.
 
-4. **Uygulanan Tasarım Desenleri**:
-   - **Singleton Deseni**: MySQL veri tabanına bağlanmak ve sistem ayarlarını kontrol etmek için.
-   - **Factory Deseni**: Kullanıcı oluşturma işlemleri için.
-   - **Strategy Deseni**: Farklı arama stratejilerini uygulamak için.
-   - **State Deseni**: Kitap durumlarının (Mevcut, Ödünç Alınmış, Kayıp) yönetimi için.
-   - **Decorator Deseni**: Kitaplara ekstra özellikler (örneğin, puanlama) eklemek için.
-   - **Observer Deseni**: Kütüphane envanterindeki değişiklikleri kullanıcıya bildirmek için.
+4. **Gelişmiş Arama**:
+    - **Strategy Deseni** ile Başlık, Yazar, ISBN veya Kategoriye göre dinamik filtreleme.
 
----
-
-#### Proje Yapısı
-
-Proje, aşağıdaki modüler yapıya sahiptir:
-
-- **`dao`**: Veritabanı işlemleri için Veri Erişim Nesneleri.
-  - `BookDAO`: Kitaplarla ilgili CRUD işlemlerini yönetir.
-  - `UserDAO`: Kullanıcı verilerini yönetir.
-  - `BorrowLogDAO`: Ödünç alma ve iade işlemlerini takip eder.
-  - `LoanDAO`: Ödünç alma ve iade işlemleri ile ilgili CRUD işlemlerini yönetir.
-
-- **`model`**: Kütüphane sisteminin temel varlıklarını temsil eder.
-  - `AbstractUser`: `Admin`, `Student` ve `Staff` sınıflarının temel özelliklerini içeren soyut sınıf.
-  - `AbstractBook`: `Book` temel özelliklerini içeren soyut sınıf.
-  - `Admin`: `AbstractUser` üst sınıfı ile admin kullanıcı oluşturur.
-  - `Book`: `AbstractBook` ile kitap oluşturur.
-  - `Loan`: Ödünç bilgilerini ve işlemlerini içerir.
-  - `Staff`: `AbstractUser` üst sınıfı ile yetkili kullanıcı oluşturur.
-  - `Student`: `AbstractUser` üst sınıfı ile öğrenci kullanıcı oluşturur
-
-- **`pattern`**: Tasarım desenlerinin implementasyonları.
-  - `factory`: Kullanıcı oluşturmak için **Factory Deseni**.
-  - `state`: Kitap durum yönetimi (Mevcut, Ödünç Alınmış, Kayıp).
-  - `strategy`: Arama stratejileri (Başlığa göre, Yazara göre).
-  - `decorator`: Kitaplara ek işlevler eklemek için (örneğin, puanlama).
-  - `Observer`: Kütüphane Envanterindeki değişimleri izler.
-  - `Singleton`: Veri tabanı bağlantısı ve Global sistem ayarları.
-
-- **`service`**: İş mantığı katmanı.
-  - `UserService`: Kullanıcıyla ilgili işlemleri yönetir.
-  - `BookService`: Kitap işlemlerini ve durum geçişlerini yönetir.
-  - `LoanService`: Ödünç işlemlerini ve durumlarını yönetir.
-
-- **`ui`**: Swing ile geliştirilmiş kullanıcı arayüzü bileşenleri.
-  - `BorrowReturnView`: Ödünç alma ve iade ekranı.
-  - `LoginView`: Kullanıcı giriş ekranı.
-  - `MainView`:  Giriş sonrası ekranı.
-  - `ManageUsersView`: Kullanıcı yönetim ekranı.
-  - `ManageConfigView`: Sistem ayarları yönetim ekranı.
-  - `ManageBooksView`: Kitap yönetim ekranı.
-  - `RegisterView`: Kayıt ekranı.
-  - `SearchBooksView`: Kitap arama ekranı.
-  - `StudentView`: Öğrenciler için kullanıcı arayüzü.
-  - `StaffView`: Personel için kullanıcı arayüzü.
-  - `UserDetailView`: Kullanıcı detayları için kullanıcı arayüzü.
-
-- **`util`**: Yardımcı sınıflar.
-  - `DatabaseConnection`: Veritabanı bağlantısını yönetir.
-  - `SystemConfig`: Sistem ayarlarını yönetir.
+5. **Sistem Ayarları**:
+    - Ödünç alma limiti, gün süresi ve gecikme cezası tutarının arayüzden yönetilmesi (**Singleton Deseni** ile merkezi yapı).
 
 ---
 
-#### Kullanılan Teknolojiler
+#### 🏗️ Uygulanan Tasarım Desenleri
 
-- **Java**: Programlama dili.
-- **Swing**: Kullanıcı arayüzü bileşenleri.
-- **MySQL**: Veritabanı yönetim sistemi.
-- **Maven**: Derleme otomasyon aracı.
+Projede kullanılan desenler ve görevleri:
+
+- **Singleton Deseni**: Veritabanı bağlantısı (`DatabaseConnection`) ve sistem konfigürasyonlarının (`SystemConfig`) tek bir merkezden yönetilmesi için.
+- **Factory Deseni**: Kullanıcı tiplerinin (`Student`, `Staff`, `Admin`) oluşturulma sürecini soyutlamak için.
+- **Strategy Deseni**: Arama motorunda farklı algoritmaların (Yazar, Başlık vb.) çalışma zamanında seçilmesi için.
+- **State Deseni**: Kitapların durum geçişlerini (`Available` $\leftrightarrow$ `Borrowed`) yönetmek için.
+- **Decorator Deseni**: Kitap nesnelerine çalışma zamanında ek özellikler (örneğin "Puanlama/Rating" bilgisi) kazandırmak için.
+- **Observer Deseni**: Kitap ekleme/silme işlemlerinde ilgili arayüzlerin otomatik olarak yenilenmesi için.
 
 ---
 
+#### 📂 Proje Yapısı
 
-#### Kurulum Talimatları
+Proje, sorumlulukların ayrıldığı (Separation of Concerns) modüler bir yapıya sahiptir:
+
+- **`dao`** (Data Access Object): Veritabanı ile iletişim kuran katman.
+    - `BookDAO`: Kitap veritabanı işlemleri.
+    - `UserDAO`: Kullanıcı CRUD işlemleri.
+    - `LoanDAO`: Ödünç, iade ve geçmiş takibi işlemleri.
+
+- **`model`**: Veri varlıkları.
+    - `AbstractUser`: Kullanıcılar için temel sınıf.
+    - `AbstractBook`: Kitaplar için temel sınıf.
+    - `Student` / `Staff` / `Admin`: Özelleşmiş kullanıcı sınıfları.
+    - `Book`: Kitap nesnesi.
+    - `Loan`: Ödünç alma kaydı.
+
+- **`pattern`**: Tasarım desenlerinin uygulandığı paketler.
+    - `factory`: `UserFactory` sınıfı.
+    - `state`: `BookState` arayüzü ve `AvailableState`, `BorrowedState` sınıfları.
+    - `strategy`: Arama stratejileri (`TitleSearch`, `AuthorSearch` vb.).
+    - `decorator`: `BookComponent` ve `RateableBookDecorator`.
+    - `observer`: `IInventoryObserver` ve `InventoryUIObserver`.
+
+- **`service`**: İş mantığı (Business Logic) katmanı.
+    - `UserService`: Yetkilendirme ve kullanıcı işlemleri.
+    - `BookService`: Kitap durumu ve envanter yönetimi.
+    - `LoanService`: Ödünç kuralları ve ceza hesaplama.
+
+- **`ui`**: Swing kullanıcı arayüzü.
+    - `LoginView` / `RegisterView`: Giriş ve Kayıt ekranları.
+    - `StudentView`: Öğrenci paneli (Kitaplar, Ödünçlerim, Profil).
+    - `StaffView`: Personel paneli ana menüsü.
+    - `ManageBooksView` / `ManageUsersView`: Yönetim panelleri.
+    - `ManageConfigView`: Sistem ayarları.
+    - `SearchBooksView`: Detaylı arama ekranı.
+    - `UserDetailView`: Personel için üye detay ekranı.
+
+- **`util`**: Yardımcı araçlar.
+    - `DatabaseConnection`: JDBC bağlantı yönetimi.
+    - `SystemConfig`: Ayarların dosyadan okunup yazılması (`config.properties`).
+
+---
+
+#### 🛠️ Kullanılan Teknolojiler
+
+- **Dil:** Java (JDK 17 veya üzeri önerilir)
+- **Arayüz:** Java Swing
+- **Veritabanı:** MySQL
+- **Bağlantı:** JDBC (MySQL Connector)
+
+---
+
+#### 🚀 Kurulum Talimatları
 
 1. **Gereksinimler**:
-   - [Java 17+](https://www.oracle.com/java/technologies/javase-downloads.html)'yı yükleyin.
-   - [MySQL](https://dev.mysql.com/downloads/)'i yükleyin.
-   - Bir IDE kurun (örn. IntelliJ IDEA, Eclipse).
+    - Java Development Kit (JDK) 17+
+    - MySQL Server ve bir veritabanı yönetim aracı (örn. phpMyAdmin, Workbench).
 
 2. **Veritabanı Kurulumu**:
-   - `library_db.sql` dosyasını MySQL'e aktarın.
-   - `DatabaseConnection.java` dosyasındaki veritabanı bağlantı bilgilerini düzenleyin:
-     ```java
-     private final String url = "jdbc:mysql://localhost:3306/library_db";
-     private final String username = "kendi_kullanıcı_adınız";
-     private final String password = "kendi_şifreniz";
-     ```
+    - Proje klasöründeki `library_db.sql` dosyasını MySQL sunucunuza "Import" edin.
+    - `DatabaseConnection.java` dosyasını açın ve yerel ayarlarınızı girin:
+      ```java
+      // src/com/yourname/library/util/DatabaseConnection.java
+      String url = "jdbc:mysql://localhost:3306/library_db?useUnicode=true&characterEncoding=utf8";
+      String username = "root"; // Kendi kullanıcı adınız
+      String password = "";     // Kendi şifreniz
+      ```
 
-3. **Projeyi Derleme**:
-   - Projeyi IDE'nizde açın.
-   - Maven kullanarak projeyi derleyin.
-
-4. **Uygulamayı Çalıştırma**:
-   - `org.example` paketindeki `Main.java` dosyasını çalıştırın.
+3. **Çalıştır**:
+    - Projeyi IDE (IntelliJ IDEA önerilir) ile açın.
+    - `org.example.Main` sınıfını çalıştırın.
 
 ---
-
-
-Daha fazla bilgi eklemek veya düzenlemek isterseniz bana bildirin!
